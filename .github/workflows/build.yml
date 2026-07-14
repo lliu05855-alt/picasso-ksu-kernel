@@ -13,7 +13,7 @@ jobs:
           rm -rf kernel/drivers/kernelsu
           cp -r KSU/kernel kernel/drivers/kernelsu
       - name: Setup build tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc lld
       - name: Configure
         run: |
           cd kernel
