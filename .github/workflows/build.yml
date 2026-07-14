@@ -25,10 +25,15 @@ jobs:
         run: |
           cd kernel
           export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1
-          make -j$(nproc) 2>&1 | tail -50
-      - name: Check output
-        run: ls -lh kernel/arch/arm64/boot/Image*
+          make -j$(nproc)
+      - name: Find output
+        run: |
+          find kernel/ -name 'Image*' -o -name '*.dtb' -o -name '*.dtbo' | head -30
+          ls -lh kernel/arch/arm64/boot/
       - uses: actions/upload-artifact@v4
         with:
           name: picasso-ksu-kernel
-          path: kernel/arch/arm64/boot/Image*
+          path: |
+            kernel/arch/arm64/boot/Image*
+            kernel/arch/arm64/boot/*.dtb
+            kernel/arch/arm64/boot/dts/vendor/qcom/*.dtbo
