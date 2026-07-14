@@ -13,19 +13,17 @@ jobs:
           rm -rf kernel/drivers/kernelsu
           cp -r KSU/kernel kernel/drivers/kernelsu
       - name: Setup build tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc lld llvm clang
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc gcc-aarch64-linux-gnu
       - name: Configure
         run: |
           cd kernel
           sed -i "s/CONFIG_KPROBES is not set/CONFIG_KPROBES=y/" arch/arm64/configs/vendor/picasso_user_defconfig
           echo "CONFIG_KSU=y" >> arch/arm64/configs/vendor/picasso_user_defconfig
-          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1
-          make vendor/picasso_user_defconfig
+          ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- make vendor/picasso_user_defconfig
       - name: Build
         run: |
           cd kernel
-          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1
-          make -j$(nproc)
+          ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- make -j$(nproc)
       - name: Find output
         run: |
           find kernel/ -name 'Image*' -o -name '*.dtb' -o -name '*.dtbo' | head -30
