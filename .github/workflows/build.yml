@@ -10,6 +10,7 @@ jobs:
       - name: Clone KSU
         run: |
           git clone --depth=1 https://github.com/tiann/KernelSU.git KSU
+          rm -rf kernel/drivers/kernelsu
           cp -r KSU/kernel kernel/drivers/kernelsu
       - name: Setup build tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc
