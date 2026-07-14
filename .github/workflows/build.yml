@@ -1,0 +1,26 @@
+name: Build KSU Kernel for picasso
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --depth=1 --branch android-4.19 https://github.com/EndCredits/kernel_xiaomi_sm7250.git kernel
+      - run: |
+          curl -sL -o ksu.zip https://github.com/tiann/KernelSU/archive/refs/heads/main.zip
+          unzip -q ksu.zip
+          cp -r KernelSU-main/kernel kernel/drivers/kernelsu
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq flex bison bc
+      - run: |
+          cd kernel
+          sed -i "s/CONFIG_KPROBES is not set/CONFIG_KPROBES=y/" arch/arm64/configs/vendor/picasso_user_defconfig
+          echo "CONFIG_KSU=y" >> arch/arm64/configs/vendor/picasso_user_defconfig
+          export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1
+          make vendor/picasso_user_defconfig && make -j$(nproc) | tail -30
+          ls -lh arch/arm64/boot/Image*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picasso-ksu-kernel
+          path: kernel/arch/arm64/boot/Image*
